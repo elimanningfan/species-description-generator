@@ -119,10 +119,82 @@ class TechnicalTranslator:
 class EducationalGenerator:
     """Generates educational, plain-language descriptions"""
 
+    # Proper nouns that should remain capitalized in common names
+    PROPER_NOUNS = {
+        # Geographic regions
+        'pacific', 'atlantic', 'california', 'mojave', 'sonoran', 'colorado',
+        'sierra', 'cascade', 'rocky', 'great', 'basin', 'channel', 'islands',
+        'north', 'northern', 'south', 'southern', 'east', 'eastern', 'west', 'western',
+
+        # California places
+        'san', 'santa', 'diego', 'francisco', 'bernardino', 'luis', 'obispo',
+        'barbara', 'monica', 'benito', 'mateo', 'cruz', 'clemente', 'catalina',
+        'monterey', 'marin', 'alameda', 'contra', 'costa', 'valley', 'coast',
+        'humboldt', 'mendocino', 'shasta', 'siskiyou', 'tehama', 'butte',
+        'nevada', 'placer', 'eldorado', 'alpine', 'tuolumne', 'mariposa',
+        'fresno', 'kings', 'tulare', 'kern', 'ventura', 'riverside', 'imperial',
+
+        # Other geographic
+        'mexico', 'mexican', 'arizona', 'oregon', 'nevada', 'utah', 'texas',
+        'british', 'columbia', 'washington', 'baja', 'desert', 'valley',
+
+        # Native peoples and historical figures
+        'panamint', 'mono', 'yosemite', 'tahoe',
+    }
+
+    # People's names (possessive forms)
+    PEOPLE_PATTERNS = [
+        r"(\w+)'s",  # Matches: Palmer's, Darwin's, Fremont's, etc.
+    ]
+
     def __init__(self):
         """Initialize educational generator"""
         self.parser = JepsonParser()
         self.translator = TechnicalTranslator()
+
+    def _format_common_name(self, common_name: str) -> str:
+        """
+        Format common name with proper capitalization rules
+
+        Only capitalize proper nouns (places, people, geographic features).
+        Keep descriptive words lowercase.
+
+        Args:
+            common_name: Raw common name from database
+
+        Returns:
+            Properly formatted common name
+
+        Examples:
+            "Pacific Silver Fir" -> "Pacific silver fir"
+            "Palmer's Abutilon" -> "Palmer's abutilon"
+            "Common Yarrow" -> "common yarrow"
+        """
+        if not common_name:
+            return common_name
+
+        # Split into words
+        words = common_name.split()
+        formatted_words = []
+
+        for i, word in enumerate(words):
+            word_lower = word.lower()
+
+            # Check for possessive (e.g., "Palmer's", "Darwin's")
+            if "'" in word:
+                # Capitalize the name part before the apostrophe
+                parts = word.split("'")
+                formatted_words.append(parts[0].capitalize() + "'" + parts[1].lower())
+                continue
+
+            # Check if word is in proper nouns list
+            if word_lower in self.PROPER_NOUNS:
+                formatted_words.append(word.capitalize())
+            else:
+                # Keep lowercase for descriptive words
+                formatted_words.append(word_lower)
+
+        return ' '.join(formatted_words)
 
     def generate_description(self, record: SpeciesRecord) -> SpeciesDescription:
         """
@@ -207,7 +279,8 @@ class EducationalGenerator:
 
         # Start with "The [Common Name]"
         if record.common_name_1:
-            parts.append(f"The {record.common_name_1} is")
+            formatted_name = self._format_common_name(record.common_name_1)
+            parts.append(f"The {formatted_name} is")
         else:
             parts.append(f"{record.genus} {record.species} is")
 
@@ -379,18 +452,29 @@ class EducationalGenerator:
     def _build_additional_context(self, record: SpeciesRecord) -> str:
         """Build sentence with conservation status or ecological note"""
 
-        # Conservation status
+        # Check for state or federal listing (these are "rare" designations)
+        has_state_federal = False
+        status_parts = []
+
+        if record.federal_listing_status and record.federal_listing_status.lower() not in ['none', 'not listed', '']:
+            status_parts.append(f"federally listed as {record.federal_listing_status}")
+            has_state_federal = True
+
+        if record.state_listing_status and record.state_listing_status.lower() not in ['none', 'not listed', '']:
+            status_parts.append(f"state listed as {record.state_listing_status}")
+            has_state_federal = True
+
+        # If state or federal listing exists, describe as "rare"
+        if has_state_federal:
+            if len(status_parts) == 1:
+                return f"This rare plant is {status_parts[0]}."
+            else:
+                return f"This rare plant is {status_parts[0]} and {status_parts[1]}."
+
+        # California Rare Plant Rank (CRPR) - just state the fact, don't call it "rare"
         if record.california_rare_plant_rank:
             rank = record.california_rare_plant_rank
-            if rank.startswith('1'):
-                return f"This rare plant is listed as rank {rank} and requires conservation attention."
-            elif rank.startswith('2'):
-                return f"Considered uncommon, this species is ranked {rank} in California."
-
-        # Federal/state listing
-        if record.federal_listing_status and record.federal_listing_status != 'None':
-            status = record.federal_listing_status
-            return f"This species is federally listed as {status}."
+            return f"This species has a California Rare Plant Rank of {rank}."
 
         # Jepson notes (if brief and relevant)
         if record.jepson_eflora_other_notes:
@@ -408,7 +492,10 @@ class EducationalGenerator:
 
     def _build_minimal_description(self, record: SpeciesRecord) -> str:
         """Build minimal description when generation fails"""
-        name = record.common_name_1 or f"{record.genus} {record.species}"
+        if record.common_name_1:
+            name = self._format_common_name(record.common_name_1)
+        else:
+            name = f"{record.genus} {record.species}"
         plant_type = record.plant_type or "plant"
 
         parts = [f"The {name} is a {plant_type}"]
