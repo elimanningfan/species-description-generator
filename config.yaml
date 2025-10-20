@@ -1,0 +1,303 @@
+# Species Description Generator Configuration
+
+# Prohibited words that should never appear in descriptions
+prohibited_words:
+  - majestic
+  - beautiful
+  - impressive
+  - stunning
+  - remarkable
+  - distinctive
+  - unique
+  - critically  # except in scientific names
+  - important
+  - significant
+  - notable
+  - spectacular
+  - magnificent
+  - gorgeous
+  - lovely
+  - pretty
+  - handsome
+  - attractive
+  - striking
+  - dramatic
+  - exceptional
+  - extraordinary
+  - outstanding
+  - superb
+  - excellent
+  - wonderful
+  - amazing
+  - awesome
+  - incredible
+
+# Prohibited phrases (partial matches)
+prohibited_phrases:
+  - "one of California's"
+  - "among the most"
+  - "quite rare"
+  - "very rare"
+  - "extremely rare"
+  - "can tower"
+  - "towers over"
+  - "up to"  # use "less than" or specific ranges instead
+  - "down to"
+  - "as much as"
+  - "as little as"
+  - "may reach"
+  - "can reach"
+  - "grows to"
+
+# Context-specific prohibited terms
+# These are allowed in certain contexts but not as descriptions
+contextual_prohibitions:
+  rare:
+    allowed_contexts:
+      - "california_rare_plant_rank"
+      - "in scientific names"
+    prohibited_contexts:
+      - "descriptive text"
+  endangered:
+    allowed_contexts:
+      - "federal_listing_status"
+      - "state_listing_status"
+    prohibited_contexts:
+      - "descriptive text"
+  threatened:
+    allowed_contexts:
+      - "federal_listing_status"
+      - "state_listing_status"
+    prohibited_contexts:
+      - "descriptive text"
+
+# Jepson technical terms (allowed because they come from scientific source)
+jepson_technical_terms:
+  # Growth forms
+  - steeple-like
+  - tree-like
+  - shrub-like
+  - mat-forming
+  - clump-forming
+  - rhizomatous
+  - stoloniferous
+
+  # Leaf characteristics
+  - linear
+  - lanceolate
+  - ovate
+  - obovate
+  - elliptic
+  - oblong
+  - cordate
+  - sagittate
+  - hastate
+  - deltoid
+  - reniform
+  - acute
+  - obtuse
+  - acuminate
+  - cuspidate
+  - mucronate
+  - emarginate
+  - truncate
+  - attenuate
+  - cuneate
+
+  # Surface textures
+  - glabrous
+  - hairy
+  - pubescent
+  - tomentose
+  - villose
+  - hirsute
+  - scabrous
+  - smooth
+  - rough
+  - scaly
+  - glandular
+  - sticky
+  - waxy
+  - glossy
+
+  # Position/arrangement
+  - exserted
+  - included
+  - alternate
+  - opposite
+  - whorled
+  - basal
+  - cauline
+  - axillary
+  - terminal
+  - lateral
+
+  # Cone/flower characteristics
+  - pendulous
+  - erect
+  - spreading
+  - reflexed
+  - ascending
+  - descending
+
+# Required patterns for measurements
+measurement_patterns:
+  # Must include operator and units
+  with_operator: '(less than|greater than|approximately|±|~)\s*\d+\.?\d*\s*(mm|cm|m|km)'
+  # Or a range with units
+  range: '\d+\.?\d*\s*(to|--|—|-)\s*\d+\.?\d*\s*(mm|cm|m|km)'
+  # Or just a value with units (acceptable for exact measurements)
+  exact: '\d+\.?\d*\s*(mm|cm|m|km)'
+
+# Abbreviations to expand
+abbreviations:
+  '<': 'less than'
+  '>': 'greater than'
+  '+-': 'approximately'
+  '±': 'approximately'
+  '~': 'approximately'
+  '--': ' to '
+  '—': ' to '
+  'mm': 'mm'
+  'cm': 'cm'
+  'm': 'm'
+  'km': 'km'
+
+# Output settings
+output:
+  sentences_min: 3
+  sentences_max: 6
+  format: markdown
+  include_metadata: true
+  header_format: "### {genus} {species}{variety} ({common_name})\n**Family:** {family} | **Status:** {status} | **Type:** {plant_type}\n\n"
+
+# Column mappings from SpeciesListPro database
+column_mappings:
+  taxonomic:
+    - full_name
+    - genus
+    - species
+    - variety
+    - common_name_1
+    - common_name_2
+    - family
+
+  classification:
+    - plant_type
+    - native
+    - monocot_dicot
+
+  status:
+    - california_rare_plant_rank
+    - global_rank
+    - state_rank
+    - federal_listing_status
+    - state_listing_status
+
+  distribution:
+    - counties_1
+    - counties_2
+    - counties_3
+    - counties_4
+    - counties_5
+    - counties_6
+    - counties_7
+    - counties_8
+    - counties_9
+    - counties_10
+    - counties_11
+    - counties_12
+    - counties_13
+    - counties_14
+    - counties_15
+    - counties_16
+    - counties_17
+    - counties_18
+    - counties_19
+    - counties_20
+    - counties_21
+    - counties_22
+    - counties_23
+    - counties_24
+    - counties_25
+    - counties_26
+    - counties_27
+    - counties_28
+    - counties_29
+    - counties_30
+    - counties_31
+    - counties_32
+    - counties_33
+    - counties_34
+    - counties_35
+    - counties_36
+    - counties_37
+    - counties_38
+    - counties_39
+    - counties_40
+    - counties_41
+    - counties_42
+    - counties_43
+    - counties_44
+    - counties_45
+    - counties_46
+    - counties_47
+    - counties_48
+    - counties_49
+    - counties_50
+    - counties_51
+    - counties_52
+    - counties_53
+    - counties_54
+    - counties_55
+    - counties_56
+    - counties_57
+    - counties_58
+    - elevation_range
+    - habitat
+    - distribution_outside_of_california
+    - bioregional_distributions
+
+  descriptions:
+    - jepson_description
+    - jepson_eflora_other_notes
+
+  synonyms:
+    - synonyms_1
+    - synonyms_2
+    - synonyms_3
+    - synonyms_4
+    - synonyms_5
+    - synonyms_6
+    - synonyms_7
+    - synonyms_8
+    - synonyms_9
+    - synonyms_10
+    - synonyms_11
+    - synonyms_12
+    - synonyms_13
+    - synonyms_14
+    - synonyms_15
+    - synonyms_16
+    - synonyms_17
+    - synonyms_18
+    - synonyms_19
+    - synonyms_20
+
+  other:
+    - usace_wetland_status
+    - flowering_time
+    - ipc_listed_weed
+
+# Processing settings
+processing:
+  batch_size: 100
+  checkpoint_interval: 500
+  max_workers: 4
+  timeout_seconds: 30
+
+# Logging settings
+logging:
+  level: INFO
+  format: '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+  file: 'species_generator.log'

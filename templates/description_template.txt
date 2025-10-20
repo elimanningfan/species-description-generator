@@ -1,0 +1,65 @@
+# Species Description Template
+
+## Template Structure
+
+Descriptions should follow this structure with 3-6 sentences:
+
+1. **Physical Description (Sentence 1-2)**: Based on Jepson description
+   - Use parsed stem, trunk, crown characteristics
+   - Include key measurements with proper operators
+   - Example: "{Genus} {species} has a trunk less than 75 m tall and less than 2.6 m wide, with a mature crown that is steeple-like."
+
+2. **Distribution (Sentence 3)**: Based on location data
+   - List counties where found
+   - Include elevation range
+   - Include habitat type
+   - Example: "This species occurs in {counties} at elevations from {min_elev} to {max_elev} m in {habitat}."
+
+3. **Features (Sentence 4)**: Based on Jepson leaf/characteristic data
+   - Describe leaves or other distinctive features
+   - Use technical terms from Jepson
+   - Example: "The leaves are {leaf_characteristics}."
+
+4. **Reproductive Structures (Sentence 5, optional)**: Based on Jepson cone/flower data
+   - Describe cones, flowers, or seeds
+   - Include measurements if available
+   - Example: "The seed cones are {cone_characteristics}."
+
+5. **Range (Sentence 6, optional)**: Only if distribution_outside_of_california exists
+   - Cite source explicitly
+   - Example: "According to [source], the species' distribution extends from California to {external_range}."
+
+6. **Notes (Optional)**: Only if jepson_eflora_other_notes exists
+   - Include taxonomic notes
+   - Cite Jepson eFlora explicitly
+   - Example: "According to Jepson eFlora, {taxonomic_notes}."
+
+## Rules
+
+1. Always use factual, objective language
+2. All measurements must include units and operators (less than, greater than, ranges)
+3. Technical terms must come from Jepson description
+4. Conservation status codes should NOT be interpreted (use as-is)
+5. No adjectives/superlatives unless from source material
+6. Cite external sources when using information beyond Jepson
+7. Handle missing data gracefully (omit sentence if data unavailable)
+
+## Conditional Logic
+
+- If no Jepson description: Use basic taxonomic info only
+- If no county data: Omit distribution sentence or use "distribution data limited"
+- If no elevation data: Omit elevation from distribution sentence
+- If no habitat data: Omit habitat from distribution sentence
+- If no external distribution: Omit range sentence
+- If no reproductive structure data: Omit that sentence
+
+## Examples
+
+### Complete Example (All Data Available)
+"Pinus jeffreyi has a trunk less than 75 m tall and less than 2.6 m wide; the mature crown is steeple-like. This species occurs in Siskiyou County and Shasta County at elevations from 1000 to 2500 m in yellow pine forest and red fir forest. The leaves are in bundles of 3, blue-green, 12 to 23 cm long, persisting 5 to 8 years. The seed cones are 12 to 25 cm long, yellow-brown when mature, and nearly sessile. According to Jepson eFlora, this species is closely related to Pinus ponderosa but distinguished by its glaucous leaves and larger cones."
+
+### Minimal Example (Limited Data)
+"Pinus jeffreyi occurs in Siskiyou County. The leaves are in bundles of 3, blue-green, persisting several years. The seed cones are yellow-brown when mature."
+
+### Example with Missing Jepson Data
+"Pinus jeffreyi occurs in Siskiyou County and Shasta County at elevations from 1000 to 2500 m. This species is a tree in the Pinaceae family."
